@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>iReal Pro öffnen</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:20px -apple-system,sans-serif;background:#f3f4f7;color:#1a2340;text-align:center}
+main{padding:24px}
+a{display:inline-block;margin-top:16px;padding:20px 32px;border-radius:14px;background:#1f3a73;color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div id="titel">Kein Titel angegeben</div>
+<a id="knopf" hidden>In iReal Pro öffnen</a>
+</main>
+<script>
+var roh = (location.search || location.hash).slice(1), titel;
+try { titel = decodeURIComponent(roh.replace(/\+/g, ' ')); } catch (e) { titel = roh; }
+if (titel) {
+  var ziel = 'irealb://search?' + encodeURIComponent(titel), knopf = document.getElementById('knopf');
+  document.getElementById('titel').textContent = titel;
+  knopf.href = ziel;
+  knopf.hidden = false;
+  location.href = ziel;
+}
+</script>
+</body>
+</html>
