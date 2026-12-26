@@ -4,27 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>iReal Pro öffnen</title>
+<title>Begleitung öffnen</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:20px -apple-system,sans-serif;background:#f3f4f7;color:#1a2340;text-align:center}
 main{padding:24px}
-a{display:inline-block;margin-top:16px;padding:20px 32px;border-radius:14px;background:#1f3a73;color:#fff;text-decoration:none;font-weight:600}
+a{display:block;margin-top:16px;padding:20px 32px;border-radius:14px;background:#1f3a73;color:#fff;text-decoration:none;font-weight:600}
+a[hidden]{display:none}
+#genius{background:#c9741f}
 </style>
 </head>
 <body>
 <main>
 <div id="titel">Kein Titel angegeben</div>
-<a id="knopf" hidden>In iReal Pro öffnen</a>
+<a id="ireal" hidden>iReal Pro</a>
+<a id="genius" hidden>Genius Jamtracks</a>
 </main>
 <script>
-var roh = (location.search || location.hash).slice(1), titel;
-try { titel = decodeURIComponent(roh.replace(/\+/g, ' ')); } catch (e) { titel = roh; }
+// ?Titel           -> nur iReal Pro, oeffnet sofort (wie bisher)
+// ?Titel&g=<id>    -> beide Knoepfe
+// ?Titel&nur&g=<id>-> nur Genius, oeffnet sofort
+var teile = (location.search || location.hash).slice(1).split('&'), titel, id = '', nur = false;
+try { titel = decodeURIComponent(teile[0].replace(/\+/g, ' ')); } catch (e) { titel = teile[0]; }
+teile.slice(1).forEach(function (t) {
+  if (t === 'nur') nur = true;
+  if (/^g=[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t)) id = t.slice(2);
+});
+function zeige(knopf, ziel) { var k = document.getElementById(knopf); k.href = ziel; k.hidden = false; return ziel; }
 if (titel) {
-  var ziel = 'irealb://search?' + encodeURIComponent(titel), knopf = document.getElementById('knopf');
   document.getElementById('titel').textContent = titel;
-  knopf.href = ziel;
-  knopf.hidden = false;
-  location.href = ziel;
+  var i = nur ? '' : zeige('ireal', 'irealb://search?' + encodeURIComponent(titel));
+  var g = id ? zeige('genius', 'https://geniusjamtracks.com/beta-genius-player.php?enter=1&song=' + id) : '';
+  if (!i !== !g) location.href = i || g;
 }
 </script>
 </body>
